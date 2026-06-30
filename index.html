@@ -1,0 +1,1728 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>Smart Calculator (Basic + Scientific + Graph + Converter)</title>
+  <style>
+    :root{
+      --bg0:#070b12;
+      --bg1:#0b1220;
+      --card:rgba(255,255,255,.08);
+      --card2:rgba(255,255,255,.06);
+      --border:rgba(255,255,255,.14);
+      --text:#eaf0ff;
+      --muted:rgba(234,240,255,.72);
+      --shadow:0 18px 60px rgba(0,0,0,.45);
+      --glow:0 0 0 1px rgba(255,255,255,.08), 0 30px 80px rgba(0,0,0,.35);
+      --btn:rgba(255,255,255,.10);
+      --btnHover:rgba(255,255,255,.15);
+      --btnActive:rgba(255,255,255,.22);
+      --danger:rgba(255, 90, 90, .22);
+      --primary:rgba(76, 171, 255, .22);
+      --ok:rgba(94, 255, 185, .18);
+      --warn:rgba(255, 208, 92, .20);
+      --radius:18px;
+      --radius2:24px;
+      --pad:14px;
+      --pad2:18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    /* Light theme */
+    [data-theme="light"]{
+      --bg0:#f7f8ff;
+      --bg1:#e9ecff;
+      --card:rgba(255,255,255,.72);
+      --card2:rgba(255,255,255,.55);
+      --border:rgba(20,40,90,.14);
+      --text:#0c1220;
+      --muted:rgba(12,18,32,.70);
+      --shadow:0 18px 60px rgba(0,0,0,.12);
+      --glow:0 0 0 1px rgba(0,0,0,.05), 0 26px 70px rgba(0,0,0,.10);
+      --btn:rgba(8,16,32,.07);
+      --btnHover:rgba(8,16,32,.11);
+      --btnActive:rgba(8,16,32,.16);
+      --danger:rgba(255, 90, 90, .18);
+      --primary:rgba(76, 171, 255, .20);
+      --ok:rgba(94, 255, 185, .16);
+      --warn:rgba(255, 208, 92, .18);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:
+        radial-gradient(1000px 700px at 15% 15%, rgba(100,150,255,.20), transparent 55%),
+        radial-gradient(900px 650px at 85% 25%, rgba(255,120,210,.15), transparent 52%),
+        radial-gradient(900px 650px at 55% 95%, rgba(85,255,200,.12), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    .wrap{max-width:1180px;margin:0 auto;padding:18px 14px 28px}
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;
+      gap:12px;margin-bottom:14px;
+    }
+    .brand{
+      display:flex;align-items:flex-start;gap:12px;
+    }
+    .logo{
+      width:44px;height:44px;border-radius:14px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.55), rgba(255,255,255,.08));
+      border:1px solid var(--border);
+      box-shadow:var(--glow);
+      display:grid;place-items:center;
+      font-weight:900;
+      letter-spacing:.5px;
+      user-select:none;
+    }
+    .titleBlock{display:flex;flex-direction:column;gap:2px}
+    .titleBlock h1{
+      margin:0;font-size:18px;line-height:1.1;
+      letter-spacing:.2px;
+    }
+    .titleBlock p{
+      margin:0;font-size:12.5px;color:var(--muted)
+    }
+
+    .toggles{
+      display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;
+    }
+    .chipBtn{
+      border:1px solid var(--border);
+      background:var(--card);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:999px;
+      cursor:pointer;
+      box-shadow:0 10px 26px rgba(0,0,0,.12);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform .12s ease, background .12s ease;
+      font-size:12.5px;
+      display:flex;align-items:center;gap:8px;
+      user-select:none;
+    }
+    .chipBtn:hover{background:var(--card2);transform:translateY(-1px)}
+    .chipBtn:active{transform:translateY(0px)}
+    .dot{
+      width:10px;height:10px;border-radius:999px;background:rgba(255,255,255,.35);
+      border:1px solid var(--border);
+    }
+    .dot.on{background:rgba(120,255,210,.65)}
+    [data-theme="light"] .dot.on{background:rgba(20,150,90,.75)}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+      align-items:start;
+    }
+
+    .card{
+      border:1px solid var(--border);
+      background:var(--card);
+      border-radius:var(--radius2);
+      box-shadow:var(--shadow);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      overflow:hidden;
+    }
+
+    .cardHead{
+      padding:14px 16px;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      border-bottom:1px solid var(--border);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), transparent);
+    }
+    .cardHead h2{margin:0;font-size:14px;letter-spacing:.2px}
+    .cardHead .mini{
+      display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;
+    }
+
+    .miniBtn{
+      border:1px solid var(--border);
+      background:var(--btn);
+      color:var(--text);
+      padding:8px 10px;
+      border-radius:12px;
+      cursor:pointer;
+      transition: background .12s ease, transform .12s ease;
+      font-size:12px;
+      user-select:none;
+    }
+    .miniBtn:hover{background:var(--btnHover);transform:translateY(-1px)}
+    .miniBtn:active{background:var(--btnActive);transform:translateY(0px)}
+    .miniBtn.danger{background:var(--danger)}
+    .miniBtn.primary{background:var(--primary)}
+    .miniBtn.ok{background:var(--ok)}
+    .miniBtn.warn{background:var(--warn)}
+
+    .calcBody{padding:14px}
+    .display{
+      border:1px solid var(--border);
+      background:rgba(0,0,0,.10);
+      border-radius:18px;
+      padding:12px;
+      box-shadow:0 10px 30px rgba(0,0,0,.18);
+    }
+    [data-theme="light"] .display{background:rgba(255,255,255,.55)}
+    .displayLabel{
+      display:flex;justify-content:space-between;align-items:center;gap:10px;
+      color:var(--muted);font-size:12px;margin-bottom:8px;
+    }
+    .kbdHint{
+      font-family:var(--mono);
+      font-size:11px;
+      opacity:.9;
+      border:1px solid var(--border);
+      padding:6px 8px;border-radius:999px;
+      background:rgba(255,255,255,.06);
+    }
+
+    #expr{
+      width:100%;
+      border:none;outline:none;
+      background:transparent;
+      color:var(--text);
+      font-family:var(--mono);
+      font-size:18px;
+      padding:8px 6px;
+      letter-spacing:.2px;
+    }
+    #expr::placeholder{color:rgba(255,255,255,.45)}
+    [data-theme="light"] #expr::placeholder{color:rgba(12,18,32,.45)}
+    .subrow{
+      display:flex;gap:10px;align-items:flex-start;justify-content:space-between;
+      padding-top:8px;border-top:1px dashed rgba(255,255,255,.16);
+    }
+    [data-theme="light"] .subrow{border-top:1px dashed rgba(0,0,0,.14)}
+    .live{
+      display:flex;flex-direction:column;gap:4px;
+      min-width:0;
+    }
+    .live .label{font-size:12px;color:var(--muted)}
+    .live .value{
+      font-family:var(--mono);
+      font-size:18px;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+    .err{
+      max-width:45%;
+      text-align:right;
+      font-size:12px;
+      color:rgba(255,120,120,.95);
+      min-height:16px;
+      line-height:1.2;
+    }
+    [data-theme="light"] .err{color:rgba(170,30,30,.95)}
+
+    .buttonsWrap{margin-top:12px}
+    .buttons{
+      display:grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap:10px;
+      user-select:none;
+    }
+    .btn{
+      border:1px solid var(--border);
+      background:var(--btn);
+      color:var(--text);
+      padding:12px 10px;
+      border-radius:16px;
+      cursor:pointer;
+      transition: transform .10s ease, background .12s ease, box-shadow .12s ease;
+      text-align:center;
+      font-size:15px;
+      box-shadow:0 10px 22px rgba(0,0,0,.12);
+      position:relative;
+      overflow:hidden;
+    }
+    .btn:hover{background:var(--btnHover);transform:translateY(-1px)}
+    .btn:active{background:var(--btnActive);transform:translateY(0px)}
+    .btn.primary{background:var(--primary)}
+    .btn.danger{background:var(--danger)}
+    .btn.ok{background:var(--ok)}
+    .btn.wide{grid-column: span 2}
+    .btn.tall{grid-row: span 2}
+    .btn.small{font-size:13px}
+    .btn.mono{font-family:var(--mono)}
+    .btn.drag{
+      outline:2px dashed rgba(255,255,255,.25);
+      cursor:grab;
+    }
+    .btn.drag:active{cursor:grabbing}
+    .btn .tag{
+      position:absolute;top:7px;right:8px;
+      font-size:10px;color:var(--muted);
+      opacity:.8;
+    }
+
+    .hintBar{
+      margin-top:10px;
+      font-size:12px;color:var(--muted);
+      display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+    }
+    .hintBar .pill{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+      padding:8px 10px;border-radius:999px;
+    }
+
+    /* Side panel */
+    .historyBody{padding:14px}
+    .historyList{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      max-height:420px;
+      overflow:auto;
+      padding-right:4px;
+    }
+    .historyItem{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+      border-radius:16px;
+      padding:10px 10px;
+      cursor:pointer;
+      transition: background .12s ease, transform .12s ease;
+    }
+    .historyItem:hover{background:rgba(255,255,255,.10);transform:translateY(-1px)}
+    .historyItem:active{transform:translateY(0px)}
+    .historyExpr{
+      font-family:var(--mono);
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:6px;
+      word-break:break-word;
+    }
+    .historyRes{
+      font-family:var(--mono);
+      font-size:14px;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+    }
+    .historyRes .use{
+      font-size:11px;color:var(--muted);
+      border:1px solid var(--border);
+      padding:4px 8px;border-radius:999px;
+      background:rgba(255,255,255,.06);
+    }
+    .historyActions{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .historyActions .miniBtn{width:100%}
+    .empty{
+      font-size:12px;color:var(--muted);
+      border:1px dashed rgba(255,255,255,.18);
+      padding:12px;border-radius:16px;
+      text-align:center;
+    }
+    [data-theme="light"] .empty{border:1px dashed rgba(0,0,0,.18)}
+
+    /* Tools cards */
+    .toolsBody{padding:14px}
+    .row{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:10px;
+    }
+    .field{
+      display:flex;flex-direction:column;gap:6px;
+    }
+    .field label{font-size:12px;color:var(--muted)}
+    .field input, .field select{
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      border-radius:14px;
+      padding:10px 10px;
+      outline:none;
+    }
+    [data-theme="light"] .field input, [data-theme="light"] .field select{
+      background:rgba(255,255,255,.80);
+    }
+    .toolResult{
+      margin-top:10px;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.06);
+      border-radius:16px;
+      padding:10px 10px;
+      font-family:var(--mono);
+      min-height:44px;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      flex-wrap:wrap;
+    }
+    .toolResult small{color:var(--muted);font-family:var(--sans)}
+    .divider{height:1px;background:rgba(255,255,255,.12);margin:14px 0}
+    [data-theme="light"] .divider{background:rgba(0,0,0,.12)}
+
+    /* Graph */
+    .graphHint{font-size:12px;color:var(--muted);margin-top:8px}
+    canvas{max-width:100%}
+
+    footer{
+      margin-top:16px;
+      padding:14px 16px;
+      border-top:1px solid rgba(255,255,255,.12);
+      color:var(--muted);
+      font-size:12.5px;
+      text-align:center;
+    }
+    footer a{color:inherit}
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .grid{grid-template-columns: 1fr}
+      .historyList{max-height:260px}
+    }
+    @media (max-width: 520px){
+      .buttons{grid-template-columns: repeat(4, minmax(0, 1fr))}
+      .btn.wide{grid-column: span 2}
+      .row{grid-template-columns:1fr}
+      .err{max-width:55%}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" title="SmartCalc">SC</div>
+        <div class="titleBlock">
+          <h1>Smart Calculator</h1>
+          <p>Basic + Scientific • Real-time result • History • Graph • Converter • Export • Drag-Drop layout</p>
+        </div>
+      </div>
+
+      <div class="toggles">
+        <button class="chipBtn" id="themeToggle" type="button" title="Toggle light/dark">
+          <span class="dot" id="themeDot"></span>
+          Theme
+        </button>
+        <button class="chipBtn" id="sciToggle" type="button" title="Toggle scientific buttons">
+          <span class="dot" id="sciDot"></span>
+          Scientific
+        </button>
+        <button class="chipBtn" id="degToggle" type="button" title="Toggle DEG/RAD for trig">
+          <span class="dot" id="degDot"></span>
+          <span id="degLabel">RAD</span>
+        </button>
+        <button class="chipBtn" id="layoutToggle" type="button" title="Drag & drop to rearrange buttons">
+          <span class="dot" id="layoutDot"></span>
+          Edit Layout
+        </button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- LEFT -->
+      <section class="card">
+        <div class="cardHead">
+          <h2>Calculator</h2>
+          <div class="mini">
+            <button class="miniBtn warn" id="resetLayoutBtn" type="button" title="Reset button layout">Reset Layout</button>
+            <button class="miniBtn danger" id="clearBtnTop" type="button" title="Clear expression">AC</button>
+            <button class="miniBtn ok" id="equalsBtnTop" type="button" title="Compute (=)">=</button>
+          </div>
+        </div>
+
+        <div class="calcBody">
+          <div class="display">
+            <div class="displayLabel">
+              <span>Type here or use buttons</span>
+              <span class="kbdHint">Enter = • Backspace ⌫ • Del AC</span>
+            </div>
+            <input id="expr" autocomplete="off" spellcheck="false" placeholder="Example: (2+3)*sin(30) + sqrt(16)" />
+            <div class="subrow">
+              <div class="live">
+                <div class="label">Real-time result</div>
+                <div class="value" id="liveResult">—</div>
+              </div>
+              <div class="err" id="err"></div>
+            </div>
+          </div>
+
+          <div class="buttonsWrap">
+            <div class="buttons" id="buttons" aria-label="Calculator buttons"></div>
+            <div class="hintBar">
+              <span class="pill">Tip: click a history item to reuse the expression; double-click to reuse the result.</span>
+              <span class="pill">Functions: sqrt( ), sin( ), cos( ), tan( ), log10( ), ln( )</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT (History) -->
+      <aside class="card">
+        <div class="cardHead">
+          <h2>Calculation History</h2>
+          <div class="mini">
+            <button class="miniBtn danger" id="clearHistoryBtn" type="button">Clear</button>
+          </div>
+        </div>
+        <div class="historyBody">
+          <div class="historyList" id="historyList"></div>
+
+          <div class="historyActions">
+            <button class="miniBtn" id="downloadTxtBtn" type="button">Download TXT</button>
+            <button class="miniBtn" id="downloadPdfBtn" type="button">Download PDF</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Tools row (span full width on desktop via grid placement below) -->
+      <section class="card" style="grid-column:1 / -1;">
+        <div class="cardHead">
+          <h2>WOW Tools</h2>
+          <div class="mini">
+            <button class="miniBtn primary" id="convertNowBtn" type="button" title="Run current conversions">Convert</button>
+            <button class="miniBtn primary" id="plotBtn" type="button" title="Plot graph">Plot</button>
+          </div>
+        </div>
+
+        <div class="toolsBody">
+          <!-- Converter -->
+          <div class="row">
+            <div>
+              <h3 style="margin:0 0 10px;font-size:13.5px;">Currency Converter (API)</h3>
+              <div class="row">
+                <div class="field">
+                  <label>Amount</label>
+                  <input id="curAmount" type="number" inputmode="decimal" value="1" step="0.01" />
+                </div>
+                <div class="field">
+                  <label>From</label>
+                  <select id="curFrom"></select>
+                </div>
+                <div class="field">
+                  <label>To</label>
+                  <select id="curTo"></select>
+                </div>
+                <div class="field">
+                  <label>Quick</label>
+                  <button class="miniBtn" id="swapCurBtn" type="button" style="height:42px;">Swap</button>
+                </div>
+              </div>
+              <div class="toolResult" id="curResult">
+                <span>—</span>
+                <small id="curMeta"></small>
+              </div>
+              <div class="graphHint">Uses Frankfurter’s free exchange-rate API (no key). If you’re offline, it will show an error.</div>
+            </div>
+
+            <div>
+              <h3 style="margin:0 0 10px;font-size:13.5px;">Unit Converter (Offline)</h3>
+              <div class="row">
+                <div class="field">
+                  <label>Type</label>
+                  <select id="unitType">
+                    <option value="length">Length</option>
+                    <option value="temperature">Temperature</option>
+                    <option value="weight">Weight</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>Value</label>
+                  <input id="unitValue" type="number" inputmode="decimal" value="10" step="0.01" />
+                </div>
+                <div class="field">
+                  <label>From</label>
+                  <select id="unitFrom"></select>
+                </div>
+                <div class="field">
+                  <label>To</label>
+                  <select id="unitTo"></select>
+                </div>
+              </div>
+              <div class="toolResult" id="unitResult"><span>—</span></div>
+              <div class="graphHint">Examples: miles ⇄ km • °C ⇄ °F • kg ⇄ lb</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Graph -->
+          <h3 style="margin:0 0 10px;font-size:13.5px;">Graphing (Chart.js)</h3>
+          <div class="row">
+            <div class="field">
+              <label>f(x) =</label>
+              <input id="fx" value="sin(x)" spellcheck="false" />
+            </div>
+            <div class="field">
+              <label>X range</label>
+              <select id="xRange">
+                <option value="-10,10,0.25">-10 to 10 (step 0.25)</option>
+                <option value="-6.28,6.28,0.1">-2π to 2π (step 0.1)</option>
+                <option value="-100,100,1">-100 to 100 (step 1)</option>
+              </select>
+            </div>
+          </div>
+          <div class="graphHint">Use math expressions like <span style="font-family:var(--mono)">x^2</span>, <span style="font-family:var(--mono)">sqrt(x)</span>, <span style="font-family:var(--mono)">log10(x)</span>, <span style="font-family:var(--mono)">sin(x)</span>. Trig respects your RAD/DEG toggle.</div>
+          <div style="margin-top:12px;border:1px solid var(--border);border-radius:18px;padding:10px;background:rgba(255,255,255,.05);">
+            <canvas id="chart" height="120"></canvas>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      Contact: <a href="mailto:sarwanjot8081@yahoo.com">sarwanjot8081@yahoo.com</a>
+    </footer>
+  </div>
+
+  <!-- Libraries -->
+  <!-- math.js for safe expression parsing + scientific functions -->
+  <script src="https://cdn.jsdelivr.net/npm/mathjs@15.1.1/lib/browser/math.js"></script>
+  <!-- Chart.js for graphing -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <!-- jsPDF for PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/3.0.3/jspdf.umd.min.js"></script>
+
+  <script>
+    /***********************
+     * STORAGE KEYS
+     ***********************/
+    const LS = {
+      theme: "sc_theme_v1",
+      sci: "sc_sci_v1",
+      deg: "sc_deg_v1",
+      history: "sc_history_v1",
+      layout: "sc_layout_v1",
+      memory: "sc_memory_v1",
+      ans: "sc_ans_v1"
+    };
+
+    /***********************
+     * STATE
+     ***********************/
+    let scientificOn = false;
+    let degMode = false;         // false = RAD, true = DEG
+    let layoutEditOn = false;
+    let memoryValue = 0;
+    let ansValue = 0;
+    let history = [];            // {expr, result, ts}
+    let chartInstance = null;
+
+    /***********************
+     * ELEMENTS
+     ***********************/
+    const elExpr = document.getElementById("expr");
+    const elLive = document.getElementById("liveResult");
+    const elErr = document.getElementById("err");
+    const elButtons = document.getElementById("buttons");
+    const elHistoryList = document.getElementById("historyList");
+
+    const themeToggle = document.getElementById("themeToggle");
+    const sciToggle = document.getElementById("sciToggle");
+    const degToggle = document.getElementById("degToggle");
+    const layoutToggle = document.getElementById("layoutToggle");
+    const themeDot = document.getElementById("themeDot");
+    const sciDot = document.getElementById("sciDot");
+    const degDot = document.getElementById("degDot");
+    const layoutDot = document.getElementById("layoutDot");
+    const degLabel = document.getElementById("degLabel");
+
+    const clearBtnTop = document.getElementById("clearBtnTop");
+    const equalsBtnTop = document.getElementById("equalsBtnTop");
+    const resetLayoutBtn = document.getElementById("resetLayoutBtn");
+
+    const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+    const downloadTxtBtn = document.getElementById("downloadTxtBtn");
+    const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+
+    // Converter
+    const curAmount = document.getElementById("curAmount");
+    const curFrom = document.getElementById("curFrom");
+    const curTo = document.getElementById("curTo");
+    const curResult = document.getElementById("curResult");
+    const curMeta = document.getElementById("curMeta");
+    const swapCurBtn = document.getElementById("swapCurBtn");
+
+    // Units
+    const unitType = document.getElementById("unitType");
+    const unitValue = document.getElementById("unitValue");
+    const unitFrom = document.getElementById("unitFrom");
+    const unitTo = document.getElementById("unitTo");
+    const unitResult = document.getElementById("unitResult");
+
+    // Graph
+    const fx = document.getElementById("fx");
+    const xRange = document.getElementById("xRange");
+    const plotBtn = document.getElementById("plotBtn");
+    const convertNowBtn = document.getElementById("convertNowBtn");
+
+    /***********************
+     * MATH.JS CONFIG (DEG/RAD + custom log/ln)
+     ***********************/
+    const m = math.create(math.all, {});
+    const toRad = (x) => (Number(x) * Math.PI) / 180;
+    const toDeg = (x) => (Number(x) * 180) / Math.PI;
+
+    function importTrigOverrides(){
+      m.import({
+        // trig: accept numbers
+        sin: (x) => degMode ? Math.sin(toRad(x)) : Math.sin(Number(x)),
+        cos: (x) => degMode ? Math.cos(toRad(x)) : Math.cos(Number(x)),
+        tan: (x) => degMode ? Math.tan(toRad(x)) : Math.tan(Number(x)),
+
+        asin: (x) => degMode ? toDeg(Math.asin(Number(x))) : Math.asin(Number(x)),
+        acos: (x) => degMode ? toDeg(Math.acos(Number(x))) : Math.acos(Number(x)),
+        atan: (x) => degMode ? toDeg(Math.atan(Number(x))) : Math.atan(Number(x)),
+
+        // requested logs
+        ln: (x) => Math.log(Number(x)),
+        log10: (x) => Math.log10(Number(x))
+      }, { override: true });
+    }
+    importTrigOverrides();
+
+    /***********************
+     * BUTTON DEFINITIONS
+     ***********************/
+    const BUTTON_DEFS = [
+      // Memory
+      { key:"MC", label:"MC", kind:"memClear", cls:"small mono", group:"basic" },
+      { key:"MR", label:"MR", kind:"memRecall", cls:"small mono", group:"basic" },
+      { key:"MS", label:"MS", kind:"memStore", cls:"small mono", group:"basic" },
+      { key:"ANS", label:"Ans", kind:"insert", value:"ans", cls:"small mono", group:"basic" },
+      { key:"DEL", label:"⌫", kind:"backspace", cls:"danger", group:"basic" },
+
+      // Row
+      { key:"AC", label:"AC", kind:"clear", cls:"danger", group:"basic" },
+      { key:"(", label:"(", kind:"insert", value:"(", cls:"mono", group:"basic" },
+      { key:")", label:")", kind:"insert", value:")", cls:"mono", group:"basic" },
+      { key:"%", label:"%", kind:"op", value:"%", cls:"mono", group:"basic" },
+      { key:"/", label:"÷", kind:"op", value:"/", cls:"mono", group:"basic" },
+
+      // Digits + ops
+      { key:"7", label:"7", kind:"insert", value:"7", group:"basic" },
+      { key:"8", label:"8", kind:"insert", value:"8", group:"basic" },
+      { key:"9", label:"9", kind:"insert", value:"9", group:"basic" },
+      { key:"*", label:"×", kind:"op", value:"*", cls:"mono", group:"basic" },
+      { key:"^", label:"xʸ", kind:"insert", value:"^", cls:"small mono", group:"sci" },
+
+      { key:"4", label:"4", kind:"insert", value:"4", group:"basic" },
+      { key:"5", label:"5", kind:"insert", value:"5", group:"basic" },
+      { key:"6", label:"6", kind:"insert", value:"6", group:"basic" },
+      { key:"-", label:"−", kind:"op", value:"-", cls:"mono", group:"basic" },
+      { key:"sqrt", label:"√", kind:"func", value:"sqrt(", cls:"mono", group:"sci" },
+
+      { key:"1", label:"1", kind:"insert", value:"1", group:"basic" },
+      { key:"2", label:"2", kind:"insert", value:"2", group:"basic" },
+      { key:"3", label:"3", kind:"insert", value:"3", group:"basic" },
+      { key:"+", label:"+", kind:"op", value:"+", cls:"mono", group:"basic" },
+      { key:"!", label:"!", kind:"insert", value:"!", cls:"mono", group:"sci" },
+
+      { key:"0", label:"0", kind:"insert", value:"0", group:"basic" },
+      { key:".", label:".", kind:"decimal", value:".", cls:"mono", group:"basic" },
+      { key:"pi", label:"π", kind:"insert", value:"pi", cls:"mono", group:"sci" },
+      { key:"e", label:"e", kind:"insert", value:"e", cls:"mono", group:"sci" },
+      { key:"=", label:"=", kind:"equals", cls:"primary", group:"basic" },
+
+      // Scientific extra row (rendered when Scientific ON; these are rearrangeable too)
+      { key:"sin", label:"sin", kind:"func", value:"sin(", cls:"small mono", group:"sci" },
+      { key:"cos", label:"cos", kind:"func", value:"cos(", cls:"small mono", group:"sci" },
+      { key:"tan", label:"tan", kind:"func", value:"tan(", cls:"small mono", group:"sci" },
+      { key:"log", label:"log", kind:"func", value:"log10(", cls:"small mono", group:"sci" },
+      { key:"ln",  label:"ln",  kind:"func", value:"ln(", cls:"small mono", group:"sci" }
+    ];
+
+    // Default layout order is simply the BUTTON_DEFS keys order
+    const DEFAULT_LAYOUT = BUTTON_DEFS.map(b => b.key);
+
+    function loadLayout(){
+      try{
+        const raw = localStorage.getItem(LS.layout);
+        if(!raw) return [...DEFAULT_LAYOUT];
+        const parsed = JSON.parse(raw);
+        if(!Array.isArray(parsed)) return [...DEFAULT_LAYOUT];
+
+        // Ensure all keys exist (new buttons appended)
+        const set = new Set(parsed);
+        const out = parsed.filter(k => DEFAULT_LAYOUT.includes(k));
+        for(const k of DEFAULT_LAYOUT){
+          if(!set.has(k)) out.push(k);
+        }
+        return out;
+      }catch{
+        return [...DEFAULT_LAYOUT];
+      }
+    }
+
+    let buttonLayout = loadLayout();
+
+    function saveLayout(){
+      localStorage.setItem(LS.layout, JSON.stringify(buttonLayout));
+    }
+
+    /***********************
+     * RENDER BUTTONS
+     ***********************/
+    function getVisibleButtons(){
+      // Always show basic, show sci only when scientificOn
+      const allowed = new Set();
+      for(const def of BUTTON_DEFS){
+        if(def.group === "basic") allowed.add(def.key);
+        if(def.group === "sci" && scientificOn) allowed.add(def.key);
+      }
+      return allowed;
+    }
+
+    function renderButtons(){
+      const visible = getVisibleButtons();
+      elButtons.innerHTML = "";
+
+      // Render in saved layout order but only those currently visible
+      const defsByKey = new Map(BUTTON_DEFS.map(d => [d.key, d]));
+      const order = buttonLayout.filter(k => defsByKey.has(k));
+
+      for(const key of order){
+        if(!visible.has(key)) continue;
+        const def = defsByKey.get(key);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn " + (def.cls || "");
+        btn.textContent = def.label;
+        btn.dataset.key = def.key;
+        btn.dataset.kind = def.kind;
+        if(def.value != null) btn.dataset.value = def.value;
+
+        // Drag & drop mode
+        if(layoutEditOn){
+          btn.classList.add("drag");
+          btn.setAttribute("draggable","true");
+          btn.insertAdjacentHTML("beforeend", `<span class="tag">drag</span>`);
+        }else{
+          btn.removeAttribute("draggable");
+        }
+
+        btn.addEventListener("click", () => {
+          if(layoutEditOn) return; // don't calculate while editing layout
+          handleButton(def);
+        });
+
+        // DnD handlers
+        btn.addEventListener("dragstart", (e) => {
+          if(!layoutEditOn) return;
+          e.dataTransfer.setData("text/plain", def.key);
+        });
+        btn.addEventListener("dragover", (e) => {
+          if(!layoutEditOn) return;
+          e.preventDefault();
+        });
+        btn.addEventListener("drop", (e) => {
+          if(!layoutEditOn) return;
+          e.preventDefault();
+          const dragged = e.dataTransfer.getData("text/plain");
+          const target = def.key;
+          if(!dragged || dragged === target) return;
+          reorderLayout(dragged, target);
+        });
+
+        elButtons.appendChild(btn);
+      }
+    }
+
+    function reorderLayout(dragKey, targetKey){
+      const a = buttonLayout.indexOf(dragKey);
+      const b = buttonLayout.indexOf(targetKey);
+      if(a < 0 || b < 0) return;
+      buttonLayout.splice(a, 1);
+      buttonLayout.splice(b, 0, dragKey);
+      saveLayout();
+      renderButtons();
+    }
+
+    /***********************
+     * HISTORY
+     ***********************/
+    function loadHistory(){
+      try{
+        const raw = localStorage.getItem(LS.history);
+        if(!raw) return [];
+        const parsed = JSON.parse(raw);
+        if(!Array.isArray(parsed)) return [];
+        return parsed.slice(0, 200);
+      }catch{
+        return [];
+      }
+    }
+    function saveHistory(){
+      localStorage.setItem(LS.history, JSON.stringify(history.slice(0, 200)));
+    }
+
+    function formatTime(ts){
+      const d = new Date(ts);
+      return d.toLocaleString();
+    }
+
+    function renderHistory(){
+      elHistoryList.innerHTML = "";
+      if(!history.length){
+        const div = document.createElement("div");
+        div.className = "empty";
+        div.textContent = "No history yet. Press '=' to save calculations.";
+        elHistoryList.appendChild(div);
+        return;
+      }
+
+      for(const item of history){
+        const card = document.createElement("div");
+        card.className = "historyItem";
+        card.title = "Click: reuse expression • Double-click: reuse result";
+        card.innerHTML = `
+          <div class="historyExpr">${escapeHtml(item.expr)}</div>
+          <div class="historyRes">
+            <span>${escapeHtml(item.result)}</span>
+            <span class="use">↩ reuse</span>
+          </div>
+          <div style="margin-top:6px;color:var(--muted);font-size:11px;">${escapeHtml(formatTime(item.ts))}</div>
+        `;
+        card.addEventListener("click", () => {
+          setExpr(item.expr);
+          elExpr.focus();
+        });
+        card.addEventListener("dblclick", () => {
+          setExpr(String(item.result));
+          elExpr.focus();
+        });
+        elHistoryList.appendChild(card);
+      }
+    }
+
+    function addToHistory(expr, result){
+      history.unshift({expr, result, ts: Date.now()});
+      history = history.slice(0, 100);
+      saveHistory();
+      renderHistory();
+    }
+
+    /***********************
+     * EXPRESSION HELPERS
+     ***********************/
+    const OPS = new Set(["+","-","*","/","^","%"]);
+    function lastChar(s){ return s ? s[s.length-1] : ""; }
+
+    function sanitizeDisplayToMath(str){
+      // allow users to type × ÷ π
+      return str
+        .replaceAll("×","*")
+        .replaceAll("÷","/")
+        .replaceAll("π","pi");
+    }
+
+    function formatResult(val){
+      try{
+        if(val == null) return "—";
+        // math.js may return BigNumber/Complex/etc.
+        if(typeof val === "number"){
+          if(!Number.isFinite(val)) return "Error";
+          // keep it readable
+          const abs = Math.abs(val);
+          if((abs > 0 && abs < 1e-9) || abs >= 1e10) return val.toExponential(8);
+          return String(Number(val.toPrecision(12)));
+        }
+        if(typeof val === "string") return val;
+        if(val && typeof val === "object" && typeof val.toString === "function") return val.toString();
+        return String(val);
+      }catch{
+        return "Error";
+      }
+    }
+
+    function isConsecutiveOperator(expr, op){
+      const c = lastChar(expr);
+      return OPS.has(c) && OPS.has(op);
+    }
+
+    function canAppendDecimal(expr){
+      // Don't allow two decimals in the same number chunk
+      // Walk backward until operator/paren
+      let i = expr.length - 1;
+      while(i >= 0){
+        const ch = expr[i];
+        if(OPS.has(ch) || ch === "(" || ch === ")" ) break;
+        if(ch === ".") return false;
+        i--;
+      }
+      return true;
+    }
+
+    function smartBackspace(expr){
+      if(!expr) return "";
+      // Remove function names nicely
+      const funcs = ["sqrt(", "sin(", "cos(", "tan(", "log10(", "ln(", "asin(", "acos(", "atan("];
+      for(const f of funcs){
+        if(expr.endsWith(f)) return expr.slice(0, -f.length);
+      }
+      return expr.slice(0, -1);
+    }
+
+    function validateExpression(expr){
+      // Basic logical checks:
+      // 1) no trailing operator (except '!' which is factorial)
+      const t = expr.trim();
+      if(!t) return { ok:false, msg:"" };
+
+      const lc = lastChar(t);
+      if(OPS.has(lc)) return { ok:false, msg:"Expression ends with an operator." };
+
+      // 2) parentheses balance quick check
+      let bal = 0;
+      for(const ch of t){
+        if(ch === "(") bal++;
+        if(ch === ")") bal--;
+        if(bal < 0) return { ok:false, msg:"Parentheses mismatch." };
+      }
+      if(bal !== 0) return { ok:false, msg:"Parentheses mismatch." };
+
+      return { ok:true, msg:"" };
+    }
+
+    function evaluateLive(){
+      const raw = sanitizeDisplayToMath(elExpr.value);
+      if(raw !== elExpr.value){
+        // keep caret stable as best effort: just replace value
+        elExpr.value = raw;
+      }
+
+      const expr = elExpr.value.trim();
+      elErr.textContent = "";
+
+      if(!expr){
+        elLive.textContent = "—";
+        return;
+      }
+
+      // Prevent obvious consecutive operators: replace "++" etc while typing
+      // (We still evaluate safely and show error if needed.)
+      try{
+        const scope = { ans: ansValue };
+        const val = m.evaluate(expr, scope);
+        const out = formatResult(val);
+
+        // detect divide-by-zero-like outputs
+        if(out === "Error" || out === "Infinity" || out === "-Infinity" || out === "NaN"){
+          elLive.textContent = "Error";
+          elErr.textContent = "Invalid math (check divide by zero).";
+          return;
+        }
+
+        elLive.textContent = out;
+      }catch(e){
+        elLive.textContent = "—";
+        // Only show short, friendly error
+        elErr.textContent = "Invalid expression.";
+      }
+    }
+
+    function setExpr(v){
+      elExpr.value = sanitizeDisplayToMath(String(v ?? ""));
+      evaluateLive();
+    }
+
+    /***********************
+     * BUTTON ACTIONS
+     ***********************/
+    function handleButton(def){
+      const kind = def.kind;
+      const v = def.value;
+
+      if(kind === "clear"){
+        setExpr("");
+        elErr.textContent = "";
+        return;
+      }
+
+      if(kind === "backspace"){
+        setExpr(smartBackspace(elExpr.value));
+        return;
+      }
+
+      if(kind === "decimal"){
+        if(canAppendDecimal(elExpr.value)){
+          setExpr(elExpr.value + ".");
+        }
+        return;
+      }
+
+      if(kind === "memClear"){
+        memoryValue = 0;
+        localStorage.setItem(LS.memory, String(memoryValue));
+        toast("Memory cleared (MC).");
+        return;
+      }
+
+      if(kind === "memStore"){
+        // store live result if valid, else 0
+        const live = elLive.textContent;
+        const num = Number(live);
+        if(Number.isFinite(num)){
+          memoryValue = num;
+          localStorage.setItem(LS.memory, String(memoryValue));
+          toast("Stored to memory (MS).");
+        }else{
+          toast("Nothing to store (result not a number).");
+        }
+        return;
+      }
+
+      if(kind === "memRecall"){
+        // Insert memory value
+        setExpr(elExpr.value + String(memoryValue));
+        toast("Recalled memory (MR).");
+        return;
+      }
+
+      if(kind === "equals"){
+        commitEquals();
+        return;
+      }
+
+      if(kind === "func"){
+        // Insert function call
+        setExpr(elExpr.value + v);
+        return;
+      }
+
+      if(kind === "op"){
+        appendOperator(v);
+        return;
+      }
+
+      if(kind === "insert"){
+        appendToken(v);
+        return;
+      }
+    }
+
+    function appendToken(token){
+      const expr = elExpr.value;
+
+      // Friendly guard: if last is ")" or "!" or a number and token is "(" or a function name,
+      // user likely meant multiplication. We'll insert * automatically for common cases.
+      const lc = lastChar(expr);
+
+      const needsImplicitMultiply =
+        expr &&
+        (
+          (isDigit(lc) || lc === ")" || lc === "!" || lc === "i" || lc === "e") &&
+          (token === "(" || token === "pi" || token === "e" || token === "ans" || token.endsWith("("))
+        );
+
+      const next = needsImplicitMultiply ? (expr + "*" + token) : (expr + token);
+      setExpr(next);
+    }
+
+    function appendOperator(op){
+      let expr = elExpr.value;
+      const lc = lastChar(expr);
+
+      // if empty: only allow "-" for negative number
+      if(!expr){
+        if(op === "-") setExpr("-");
+        return;
+      }
+
+      // Avoid consecutive operators:
+      if(OPS.has(lc)){
+        // allow negative sign after an operator if user is typing e.g. 5*-2
+        if(op === "-" && lc !== "-"){
+          setExpr(expr + "-");
+          return;
+        }
+        // replace last operator with new operator
+        expr = expr.slice(0, -1) + op;
+        setExpr(expr);
+        return;
+      }
+
+      // avoid operator right after "(" except minus
+      if(lc === "(" && op !== "-") return;
+
+      setExpr(expr + op);
+    }
+
+    function commitEquals(){
+      const expr = elExpr.value.trim();
+      if(!expr) return;
+
+      const v = validateExpression(expr);
+      if(!v.ok){
+        elErr.textContent = v.msg;
+        return;
+      }
+
+      try{
+        const scope = { ans: ansValue };
+        const val = m.evaluate(expr, scope);
+        const out = formatResult(val);
+
+        if(out === "Error" || out === "Infinity" || out === "-Infinity" || out === "NaN"){
+          elErr.textContent = "Invalid math (check divide by zero).";
+          return;
+        }
+
+        ansValue = Number(out);
+        if(!Number.isFinite(ansValue)) ansValue = 0;
+        localStorage.setItem(LS.ans, String(ansValue));
+
+        addToHistory(expr, out);
+        setExpr(out); // typical calculator behavior: result becomes new expression
+        elErr.textContent = "";
+      }catch{
+        elErr.textContent = "Invalid expression.";
+      }
+    }
+
+    /***********************
+     * TOAST (tiny)
+     ***********************/
+    let toastTimer = null;
+    function toast(msg){
+      clearTimeout(toastTimer);
+      elErr.textContent = msg;
+      toastTimer = setTimeout(() => {
+        // Only clear if it still shows the same toast
+        if(elErr.textContent === msg) elErr.textContent = "";
+      }, 1400);
+    }
+
+    /***********************
+     * KEYBOARD SUPPORT
+     ***********************/
+    function isDigit(ch){ return ch >= "0" && ch <= "9"; }
+
+    document.addEventListener("keydown", (e) => {
+      const active = document.activeElement;
+      const isTypingInOtherInput =
+        active &&
+        (active.tagName === "INPUT" || active.tagName === "SELECT" || active.tagName === "TEXTAREA") &&
+        active !== elExpr;
+
+      if(isTypingInOtherInput) return;
+
+      // Let the expression input handle normal typing, but we intercept certain keys to add logic.
+      if(e.key === "Enter"){
+        e.preventDefault();
+        commitEquals();
+        return;
+      }
+      if(e.key === "Backspace"){
+        // allow backspace inside expr normally, but we want smart remove for funcs
+        if(active === elExpr){
+          e.preventDefault();
+          setExpr(smartBackspace(elExpr.value));
+        }
+        return;
+      }
+      if(e.key === "Delete"){
+        e.preventDefault();
+        setExpr("");
+        return;
+      }
+
+      const key = e.key;
+
+      // Operators
+      if(["+","-","*","/","^","%"].includes(key)){
+        e.preventDefault();
+        appendOperator(key);
+        return;
+      }
+
+      // Parentheses
+      if(key === "(" || key === ")"){
+        e.preventDefault();
+        appendToken(key);
+        return;
+      }
+
+      // Decimal
+      if(key === "."){
+        e.preventDefault();
+        if(canAppendDecimal(elExpr.value)) appendToken(".");
+        return;
+      }
+
+      // Numbers
+      if(isDigit(key)){
+        // if focus isn't on expr, push digits there
+        if(active !== elExpr){
+          e.preventDefault();
+          elExpr.focus();
+          appendToken(key);
+        }
+        return;
+      }
+    });
+
+    /***********************
+     * THEME + TOGGLES
+     ***********************/
+    function setTheme(theme){
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(LS.theme, theme);
+      themeDot.classList.toggle("on", theme === "light");
+    }
+
+    function toggleTheme(){
+      const cur = document.documentElement.getAttribute("data-theme") || "dark";
+      setTheme(cur === "dark" ? "light" : "dark");
+    }
+
+    function setScientific(on){
+      scientificOn = !!on;
+      localStorage.setItem(LS.sci, scientificOn ? "1" : "0");
+      sciDot.classList.toggle("on", scientificOn);
+      renderButtons();
+    }
+
+    function setDegMode(on){
+      degMode = !!on;
+      localStorage.setItem(LS.deg, degMode ? "1" : "0");
+      degDot.classList.toggle("on", degMode);
+      degLabel.textContent = degMode ? "DEG" : "RAD";
+      importTrigOverrides();
+      evaluateLive();
+      // graph depends on trig too; no auto-plot, but it will use new mode on next plot
+    }
+
+    function setLayoutEdit(on){
+      layoutEditOn = !!on;
+      layoutDot.classList.toggle("on", layoutEditOn);
+      renderButtons();
+      if(layoutEditOn) toast("Drag buttons to rearrange. Click 'Edit Layout' again when done.");
+      else toast("Layout saved.");
+    }
+
+    themeToggle.addEventListener("click", toggleTheme);
+    sciToggle.addEventListener("click", () => setScientific(!scientificOn));
+    degToggle.addEventListener("click", () => setDegMode(!degMode));
+    layoutToggle.addEventListener("click", () => setLayoutEdit(!layoutEditOn));
+
+    clearBtnTop.addEventListener("click", () => handleButton({kind:"clear"}));
+    equalsBtnTop.addEventListener("click", () => handleButton({kind:"equals"}));
+    resetLayoutBtn.addEventListener("click", () => {
+      buttonLayout = [...DEFAULT_LAYOUT];
+      saveLayout();
+      renderButtons();
+      toast("Layout reset.");
+    });
+
+    /***********************
+     * HISTORY ACTIONS
+     ***********************/
+    clearHistoryBtn.addEventListener("click", () => {
+      history = [];
+      saveHistory();
+      renderHistory();
+      toast("History cleared.");
+    });
+
+    function downloadText(filename, text){
+      const blob = new Blob([text], {type:"text/plain;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    downloadTxtBtn.addEventListener("click", () => {
+      if(!history.length){
+        toast("No history to export.");
+        return;
+      }
+      const lines = history
+        .slice()
+        .reverse()
+        .map(h => `${new Date(h.ts).toLocaleString()}  |  ${h.expr} = ${h.result}`);
+      downloadText("calculation-history.txt", lines.join("\n"));
+    });
+
+    downloadPdfBtn.addEventListener("click", () => {
+      if(!history.length){
+        toast("No history to export.");
+        return;
+      }
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit:"pt", format:"a4" });
+
+      doc.setFont("helvetica","bold");
+      doc.setFontSize(14);
+      doc.text("Calculation History", 40, 50);
+
+      doc.setFont("helvetica","normal");
+      doc.setFontSize(10);
+
+      const lines = history
+        .slice()
+        .reverse()
+        .map(h => `${new Date(h.ts).toLocaleString()}  |  ${h.expr} = ${h.result}`);
+
+      let y = 80;
+      const maxWidth = 515;
+      for(const line of lines){
+        const wrapped = doc.splitTextToSize(line, maxWidth);
+        for(const w of wrapped){
+          if(y > 780){
+            doc.addPage();
+            y = 50;
+          }
+          doc.text(w, 40, y);
+          y += 14;
+        }
+        y += 6;
+      }
+
+      doc.save("calculation-history.pdf");
+    });
+
+    /***********************
+     * CONVERTERS
+     ***********************/
+    async function loadCurrencies(){
+      // Frankfurter currencies endpoint
+      // https://api.frankfurter.dev/v1/currencies
+      try{
+        const res = await fetch("https://api.frankfurter.dev/v1/currencies");
+        if(!res.ok) throw new Error("API error");
+        const data = await res.json(); // {USD:"United States Dollar", ...}
+        const codes = Object.keys(data).sort();
+
+        curFrom.innerHTML = "";
+        curTo.innerHTML = "";
+        for(const code of codes){
+          const label = `${code} — ${data[code]}`;
+          const o1 = document.createElement("option");
+          o1.value = code; o1.textContent = label;
+          const o2 = document.createElement("option");
+          o2.value = code; o2.textContent = label;
+          curFrom.appendChild(o1);
+          curTo.appendChild(o2);
+        }
+
+        // defaults
+        curFrom.value = "USD";
+        curTo.value = "INR";
+
+        await convertCurrency();
+      }catch(e){
+        curResult.firstElementChild.textContent = "Currency API unavailable.";
+        curMeta.textContent = "Check internet / CORS.";
+      }
+    }
+
+    async function convertCurrency(){
+      const amt = Number(curAmount.value);
+      const from = curFrom.value;
+      const to = curTo.value;
+
+      if(!Number.isFinite(amt) || amt <= 0){
+        curResult.firstElementChild.textContent = "Enter a valid amount.";
+        curMeta.textContent = "";
+        return;
+      }
+      if(!from || !to || from === to){
+        curResult.firstElementChild.textContent = "Pick two different currencies.";
+        curMeta.textContent = "";
+        return;
+      }
+
+      try{
+        curResult.firstElementChild.textContent = "Converting…";
+        curMeta.textContent = "";
+
+        // Frankfurter supports conversion via /v1/latest with amount + from/to pair
+        const url = `https://api.frankfurter.dev/v1/latest?amount=${encodeURIComponent(amt)}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`;
+        const res = await fetch(url);
+        if(!res.ok) throw new Error("API error");
+        const data = await res.json(); // {amount, base, date, rates:{TO: value}}
+
+        const rate = data?.rates?.[to];
+        if(typeof rate !== "number"){
+          curResult.firstElementChild.textContent = "Conversion failed.";
+          curMeta.textContent = "";
+          return;
+        }
+
+        curResult.firstElementChild.textContent = `${amt} ${from} = ${rate} ${to}`;
+        curMeta.textContent = `Rate date: ${data.date}`;
+      }catch{
+        curResult.firstElementChild.textContent = "Currency API error (offline?)";
+        curMeta.textContent = "";
+      }
+    }
+
+    swapCurBtn.addEventListener("click", async () => {
+      const a = curFrom.value;
+      curFrom.value = curTo.value;
+      curTo.value = a;
+      await convertCurrency();
+    });
+
+    convertNowBtn.addEventListener("click", async () => {
+      await convertCurrency();
+      convertUnits();
+      toast("Converted.");
+    });
+
+    curAmount.addEventListener("input", () => convertCurrency());
+    curFrom.addEventListener("change", () => convertCurrency());
+    curTo.addEventListener("change", () => convertCurrency());
+
+    // Units
+    const UNIT_MAP = {
+      length: [
+        { code:"km", name:"Kilometers" },
+        { code:"mi", name:"Miles" },
+        { code:"m",  name:"Meters" },
+        { code:"ft", name:"Feet" }
+      ],
+      temperature: [
+        { code:"C", name:"Celsius (°C)" },
+        { code:"F", name:"Fahrenheit (°F)" }
+      ],
+      weight: [
+        { code:"kg", name:"Kilograms" },
+        { code:"lb", name:"Pounds" }
+      ]
+    };
+
+    function fillUnitSelects(){
+      const t = unitType.value;
+      const list = UNIT_MAP[t] || [];
+      unitFrom.innerHTML = "";
+      unitTo.innerHTML = "";
+      for(const u of list){
+        const o1 = document.createElement("option");
+        o1.value = u.code; o1.textContent = u.name;
+        const o2 = document.createElement("option");
+        o2.value = u.code; o2.textContent = u.name;
+        unitFrom.appendChild(o1);
+        unitTo.appendChild(o2);
+      }
+      // reasonable defaults
+      if(t === "length"){ unitFrom.value="mi"; unitTo.value="km"; }
+      if(t === "temperature"){ unitFrom.value="C"; unitTo.value="F"; }
+      if(t === "weight"){ unitFrom.value="kg"; unitTo.value="lb"; }
+      convertUnits();
+    }
+
+    function convertUnits(){
+      const t = unitType.value;
+      const x = Number(unitValue.value);
+      const from = unitFrom.value;
+      const to = unitTo.value;
+
+      if(!Number.isFinite(x)){
+        unitResult.firstElementChild.textContent = "Enter a valid number.";
+        return;
+      }
+      if(from === to){
+        unitResult.firstElementChild.textContent = `${x} ${from} = ${x} ${to}`;
+        return;
+      }
+
+      let y = null;
+
+      if(t === "length"){
+        // Convert to meters, then to target
+        const toM = (val, u) => {
+          if(u === "m") return val;
+          if(u === "km") return val * 1000;
+          if(u === "ft") return val * 0.3048;
+          if(u === "mi") return val * 1609.344;
+          return val;
+        };
+        const fromM = (val, u) => {
+          if(u === "m") return val;
+          if(u === "km") return val / 1000;
+          if(u === "ft") return val / 0.3048;
+          if(u === "mi") return val / 1609.344;
+          return val;
+        };
+        y = fromM(toM(x, from), to);
+      }
+
+      if(t === "temperature"){
+        const c = (from === "C") ? x : (x - 32) * 5/9;
+        y = (to === "C") ? c : (c * 9/5) + 32;
+      }
+
+      if(t === "weight"){
+        const kg = (from === "kg") ? x : x * 0.45359237;
+        y = (to === "kg") ? kg : kg / 0.45359237;
+      }
+
+      unitResult.firstElementChild.textContent =
+        y == null ? "Conversion error." : `${x} ${from} = ${Number(y.toPrecision(10))} ${to}`;
+    }
+
+    unitType.addEventListener("change", fillUnitSelects);
+    unitValue.addEventListener("input", convertUnits);
+    unitFrom.addEventListener("change", convertUnits);
+    unitTo.addEventListener("change", convertUnits);
+
+    /***********************
+     * GRAPHING
+     ***********************/
+    function buildChart(xs, ys){
+      const ctx = document.getElementById("chart");
+
+      if(chartInstance){
+        chartInstance.destroy();
+        chartInstance = null;
+      }
+
+      chartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: xs,
+          datasets: [{
+            label: "f(x)",
+            data: ys,
+            borderWidth: 2,
+            pointRadius: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { maxTicksLimit: 10 } },
+            y: { ticks: { maxTicksLimit: 8 } }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: true }
+          }
+        }
+      });
+    }
+
+    function plotGraph(){
+      const expr = (fx.value || "").trim();
+      if(!expr){
+        toast("Enter f(x).");
+        return;
+      }
+
+      const [xmin, xmax, step] = (xRange.value || "-10,10,0.25").split(",").map(Number);
+      if(!Number.isFinite(xmin) || !Number.isFinite(xmax) || !Number.isFinite(step) || step <= 0){
+        toast("Invalid range.");
+        return;
+      }
+
+      let compiled;
+      try{
+        compiled = m.compile(expr);
+      }catch{
+        toast("Invalid f(x) expression.");
+        return;
+      }
+
+      const xs = [];
+      const ys = [];
+      for(let x = xmin; x <= xmax + 1e-12; x += step){
+        try{
+          const y = compiled.evaluate({ x, ans: ansValue });
+          const yn = Number(y);
+          if(Number.isFinite(yn)){
+            xs.push(Number(x.toPrecision(8)));
+            ys.push(yn);
+          }else{
+            xs.push(Number(x.toPrecision(8)));
+            ys.push(null);
+          }
+        }catch{
+          xs.push(Number(x.toPrecision(8)));
+          ys.push(null);
+        }
+        if(xs.length > 2500) break; // safety
+      }
+
+      buildChart(xs, ys);
+      toast("Plotted.");
+    }
+
+    plotBtn.addEventListener("click", plotGraph);
+
+    /***********************
+     * INIT
+     ***********************/
+    function escapeHtml(s){
+      return String(s)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#039;");
+    }
+
+    function init(){
+      // Theme
+      const savedTheme = localStorage.getItem(LS.theme);
+      const theme = savedTheme || "dark";
+      setTheme(theme);
+
+      // Scientific
+      scientificOn = localStorage.getItem(LS.sci) === "1";
+      sciDot.classList.toggle("on", scientificOn);
+
+      // DEG/RAD
+      degMode = localStorage.getItem(LS.deg) === "1";
+      degDot.classList.toggle("on", degMode);
+      degLabel.textContent = degMode ? "DEG" : "RAD";
+      importTrigOverrides();
+
+      // Memory + Ans
+      memoryValue = Number(localStorage.getItem(LS.memory) || "0");
+      if(!Number.isFinite(memoryValue)) memoryValue = 0;
+
+      ansValue = Number(localStorage.getItem(LS.ans) || "0");
+      if(!Number.isFinite(ansValue)) ansValue = 0;
+
+      // History
+      history = loadHistory();
+      renderHistory();
+
+      // Buttons
+      renderButtons();
+
+      // Live evaluation
+      elExpr.addEventListener("input", evaluateLive);
+      evaluateLive();
+
+      // Tools
+      fillUnitSelects();
+      loadCurrencies(); // async
+
+      // Quick top actions
+      document.addEventListener("click", (e) => {
+        // clicking outside should not break anything
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
